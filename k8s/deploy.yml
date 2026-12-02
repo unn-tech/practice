@@ -1,0 +1,53 @@
+
+name: Deploy Application to Azure AKS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'k8s/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set AKS Context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: cluster1_group
+          cluster-name: cluster1
+          admin: 'true'
+
+      - name: Deploy Application
+        run: |
+          kubectl apply -f k8s/deployment.yaml
+
+      - name: Wait for Deployment
+        run: |
+          kubectl rollout status deployment/incident-app --timeout=180s
+
+      - name: Verify Pods
+        run: |
+          kubectl get pods -o wide
+
+      - name: Verify Service
+        run: |
+          kubectl get svc incident-app-service
