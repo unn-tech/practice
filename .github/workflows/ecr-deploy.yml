@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -29,25 +28,24 @@ jobs:
 
       - name: Login to Azure Container Registry
         run: |
-          az acr login --name ${{ secrets.ACR_NAME }}
+          az acr login --name registeryu
 
       - name: Build Docker Image
         run: |
-          docker build -t incident-app:latest .
+          docker build -t incident-app:latest -f app/Dockerfile app/
 
       - name: Tag Docker Image
         run: |
           docker tag incident-app:latest \
-            ${{ secrets.ACR_NAME }}.azurecr.io/incident-app:latest
+            registeryu.azurecr.io/incident-app:latest
 
       - name: Push Image to ACR
         run: |
-          docker push \
-            ${{ secrets.ACR_NAME }}.azurecr.io/incident-app:latest
+          docker push registeryu.azurecr.io/incident-app:latest
 
       - name: Verify Image
         run: |
           az acr repository show-tags \
-            --name ${{ secrets.ACR_NAME }} \
+            --name registeryu \
             --repository incident-app \
             --output table
