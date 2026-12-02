@@ -1,53 +1,45 @@
 
-name: Deploy Application to Azure AKS
+apiVersion: apps/v1
+kind: Deployment
 
-on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'k8s/**'
-      - '.github/workflows/deploy.yml'
-  workflow_dispatch:
+metadata:
+  name: incident-app
 
-permissions:
-  contents: read
-  id-token: write
+spec:
+  replicas: 2
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
+  selector:
+    matchLabels:
+      app: incident-app
 
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+  template:
+    metadata:
+      labels:
+        app: incident-app
 
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    spec:
+      containers:
+        - name: incident-app
+          image: registeryu.azurecr.io/incident-app:latest
+          imagePullPolicy: Always
 
-      - name: Set AKS Context
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: cluster1_group
-          cluster-name: cluster1
-          admin: 'true'
+          ports:
+            - containerPort: 80
 
-      - name: Deploy Application
-        run: |
-          kubectl apply -f k8s/deployment.yaml
+---
+apiVersion: v1
+kind: Service
 
-      - name: Wait for Deployment
-        run: |
-          kubectl rollout status deployment/incident-app --timeout=180s
+metadata:
+  name: incident-app-service
 
-      - name: Verify Pods
-        run: |
-          kubectl get pods -o wide
+spec:
+  type: LoadBalancer
 
-      - name: Verify Service
-        run: |
-          kubectl get svc incident-app-service
+  selector:
+    app: incident-app
+
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
