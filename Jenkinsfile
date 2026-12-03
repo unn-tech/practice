@@ -73,7 +73,15 @@ pipeline {
                     docker rm -f incident-test-${BUILD_NUMBER}
                 '''
             }
-        }
+        }stage('Deploy') {
+    steps {
+        sh '''
+            kubectl apply -f deployment.yaml
+            kubectl rollout status deployment/incident-app
+        '''
+    }
+}
+        
     }
 
     post {
