@@ -68,17 +68,25 @@ pipeline {
                 '''
             }
         }
+stage('Deploy') {
+    steps {
+        echo 'Deploying application to Minikube'
 
-        stage('Deploy') {
-            steps {
-                echo 'Checking Kubernetes deployment configuration'
+        sh '''
+            export KUBECONFIG=/var/lib/jenkins/.kube/config
 
-                sh '''
-                    kubectl apply -f k8s/deploy.yml
-                    kubectl rollout status deployment/incident-app
-                '''
-            }
-        }
+            /usr/local/bin/kubectl apply -f k8s/deploy.yml
+
+            /usr/local/bin/kubectl rollout status deployment/incident-app \
+                --timeout=120s
+
+            /usr/local/bin/kubectl get pods -o wide
+
+            /usr/local/bin/kubectl get services
+        '''
+    }
+}
+        
     }
 
     post {
