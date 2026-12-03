@@ -76,8 +76,8 @@ pipeline {
         }stage('Deploy') {
     steps {
         sh '''
-            kubectl apply -f deployment.yaml
-            kubectl rollout status deployment/incident-app
+            kubectl apply -f deploy.yaml
+            kubectl rollout status deploy/incident-app
         '''
     }
 }
