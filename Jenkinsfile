@@ -74,7 +74,7 @@ pipeline {
                 echo 'Checking Kubernetes deployment configuration'
 
                 sh '''
-                    kubectl apply -f deploy.yaml
+                    kubectl apply -f deploy.yml
                     kubectl rollout status deployment/incident-app
                 '''
             }
