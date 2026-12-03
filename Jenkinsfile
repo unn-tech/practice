@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -23,12 +22,9 @@ pipeline {
                 echo 'Checking application files...'
 
                 sh '''
-                    echo "Application directory:"
                     ls -la app/
-
                     test -f app/Dockerfile
                     test -f app/index.html
-
                     echo "Source code validation successful!"
                 '''
             }
@@ -48,8 +44,6 @@ pipeline {
 
         stage('Verify Docker Image') {
             steps {
-                echo 'Verifying Docker image...'
-
                 sh '''
                     docker images ${IMAGE_NAME}:${IMAGE_TAG}
                 '''
@@ -58,43 +52,47 @@ pipeline {
 
         stage('Test Container') {
             steps {
-                echo 'Testing Docker container...'
-
                 sh '''
+                    set -e
+
+                    CONTAINER_NAME="incident-test-${BUILD_NUMBER}"
+
+                    cleanup() {
+                        docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+                    }
+
+                    trap cleanup EXIT
+
                     docker run -d \
-                    --name incident-test-${BUILD_NUMBER} \
-                    -p 8081:80 \
-                    ${IMAGE_NAME}:${IMAGE_TAG}
+                        --name "$CONTAINER_NAME" \
+                        -p 8081:80 \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
 
                     sleep 5
 
                     curl -f http://localhost:8081/
-
-                    docker rm -f incident-test-${BUILD_NUMBER}
                 '''
             }
-        }stage('Deploy') {
-    steps {
-        sh '''
-            kubectl apply -f deploy.yaml
-            kubectl rollout status deploy/incident-app
-        '''
-    }
-}
-        
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying application to Kubernetes...'
+
+                sh '''
+                    kubectl apply -f deploy.yaml
+                    kubectl rollout status deployment/incident-app
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'SUCCESS: Jenkins CI pipeline completed!'
+            echo 'SUCCESS: Jenkins CI/CD pipeline completed!'
         }
 
         failure {
-            echo 'FAILURE: Jenkins CI pipeline failed!'
+            echo 'FAILURE: Jenkins pipeline failed!'
         }
 
-        always {
-            echo 'Pipeline execution completed.'
-        }
-    }
-}
