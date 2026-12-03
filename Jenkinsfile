@@ -10,8 +10,6 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Cloning GitHub repository...'
-
                 git branch: 'main',
                     url: 'https://github.com/unn-tech/practice.git'
             }
@@ -19,25 +17,21 @@ pipeline {
 
         stage('Check Source Code') {
             steps {
-                echo 'Checking application files...'
-
                 sh '''
                     ls -la app/
                     test -f app/Dockerfile
                     test -f app/index.html
-                    echo "Source code validation successful!"
+                    echo "Source validation successful"
                 '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                echo 'Building Docker image...'
-
                 sh '''
                     docker build \
-                    -t ${IMAGE_NAME}:${IMAGE_TAG} \
-                    -f app/Dockerfile app/
+                        -t ${IMAGE_NAME}:${IMAGE_TAG} \
+                        -f app/Dockerfile app/
                 '''
             }
         }
@@ -77,7 +71,7 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Deploying application to Kubernetes...'
+                echo 'Checking Kubernetes deployment configuration'
 
                 sh '''
                     kubectl apply -f deploy.yaml
@@ -96,3 +90,8 @@ pipeline {
             echo 'FAILURE: Jenkins pipeline failed!'
         }
 
+        always {
+            echo 'Pipeline execution completed.'
+        }
+    }
+}
