@@ -1,0 +1,70 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guaranteed-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: guaranteed-app
+  template:
+    metadata:
+      labels:
+        app: guaranteed-app
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "128Mi"
+          limits:
+            cpu: "200m"
+            memory: "128Mi"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: burstable-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: burstable-app
+  template:
+    metadata:
+      labels:
+        app: burstable-app
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: besteffort-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: besteffort-app
+  template:
+    metadata:
+      labels:
+        app: besteffort-app
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
